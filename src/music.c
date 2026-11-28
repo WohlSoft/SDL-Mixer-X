@@ -1803,6 +1803,8 @@ Mix_MusicType detect_music_type(SDL_RWops *src)
         return MUS_GME;
     if (SDL_memcmp(magic, "SNES", 4) == 0)
         return MUS_GME;
+    if (SDL_memcmp(magic, "KSPC", 4) == 0)
+        return MUS_GME;
     if (SDL_memcmp(magic, "Vgm ", 4) == 0)
         return MUS_GME;
     if (SDL_memcmp(magic, "\x1f\x8b", 2) == 0)
