@@ -1,4 +1,9 @@
 cmake_minimum_required (VERSION 2.8.12...3.10)
+
+if(POLICY CMP0091) # Allow specifying MSVC runtime as static
+    cmake_policy(SET CMP0091 NEW)
+endif()
+
 project(SDLMixerX C CXX)
 
 set(SDLMixerX_VERSION_MAJOR 2)
@@ -299,6 +304,9 @@ if(WIN32 AND NOT EMSCRIPTEN)
             list(APPEND SDLMixerX_LINK_LIBS stdc++ gcc pthread)
             unset(STDCPP_NEEDED) # stdc++ has been handled, no need to link it twice
         endif()
+    endif()
+    if(MSVC)
+        list(APPEND SDLMixerX_LINK_LIBS user32)
     endif()
 endif()
 
