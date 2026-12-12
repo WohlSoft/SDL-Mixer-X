@@ -9,6 +9,8 @@ if(CPP_MIDI_SEQUENCER_NEEDED)
         ${CMAKE_CURRENT_LIST_DIR}/midi_seq/file_reader.hpp
     )
 
+    list(APPEND SDL_MIXER_DEFINITIONS -DBW_POINTER_SIZE=${CMAKE_SIZEOF_VOID_P})
+
     set(STDCPP_NEEDED TRUE)
     if(NOT MIXERX_LGPL)
         # Disable XMI format as it's LGPL-licensed
