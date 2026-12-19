@@ -772,6 +772,19 @@ static void FLAC_Delete(void *context)
     }
 }
 
+static void FLAC_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    FLAC_Music *music = (FLAC_Music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->freq = (int)music->sample_rate;
+    spec->format = AUDIO_S16SYS;
+    spec->channels = (Uint8)music->channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_FLAC =
 {
     "FLAC",
@@ -816,7 +829,8 @@ Mix_MusicInterface Mix_MusicInterface_FLAC =
     FLAC_Stop,   /* Stop */
     FLAC_Delete,
     NULL,   /* Close */
-    FLAC_Unload
+    FLAC_Unload,
+    FLAC_GetAudioSpec
 };
 
 #endif /* MUSIC_FLAC */

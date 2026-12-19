@@ -419,6 +419,16 @@ typedef enum Mix_ChipChanAllocMode {
 typedef struct Mix_Music Mix_Music;
 
 /**
+ *  The audio specifications of a music chunk's original file source
+ */
+typedef struct _Mix_AudioSpec {
+    Mix_MusicType type;
+    int freq;
+    SDL_AudioFormat format;
+    Uint8 channels;
+} Mix_AudioSpec;
+
+/**
  * The type of a RWFromFile callback
  */
 typedef SDL_RWops* (*Mix_RWFromFile_cb)(const char *file, const char *mode);
@@ -3964,6 +3974,9 @@ extern DECLSPEC void MIXCALL Mix_FLUIDSYNTH_setSetDefaults(void);/*MixerX*/
 /* Disables/enables built-in echo effect for playing SPC files */
 extern DECLSPEC void MIXCALL Mix_GME_SetSpcEchoDisabled(Mix_Music *music, int disabled);/*MixerX*/
 extern DECLSPEC int MIXCALL Mix_GME_GetSpcEchoDisabled(Mix_Music *music);/*MixerX*/
+
+/* Get the audio specifications from a music chunk */
+extern DECLSPEC int MIXCALL Mix_GetMusicAudioSpec(const Mix_Music *music, const SDL_AudioSpec *spec, Mix_AudioSpec *music_spec);/*MixerX*/
 
 /* Get type of MIDI player library currently in use */
 extern DECLSPEC int  MIXCALL Mix_GetMidiPlayer(void);/*MixerX*/

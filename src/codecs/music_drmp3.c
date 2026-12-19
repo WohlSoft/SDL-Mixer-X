@@ -282,6 +282,19 @@ static void DRMP3_Delete(void *context)
     SDL_free(music);
 }
 
+static void DRMP3_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    DRMP3_Music *music = (DRMP3_Music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->freq = (int)music->dec.sampleRate;
+    spec->format = AUDIO_S16SYS;
+    spec->channels = music->channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_DRMP3 =
 {
     "DRMP3",
@@ -326,7 +339,8 @@ Mix_MusicInterface Mix_MusicInterface_DRMP3 =
     DRMP3_Stop,
     DRMP3_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    DRMP3_GetAudioSpec
 };
 
 #endif /* MUSIC_MP3_DRMP3 */

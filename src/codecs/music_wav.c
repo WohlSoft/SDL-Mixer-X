@@ -2062,6 +2062,19 @@ static SDL_bool LoadAIFFMusic(WAV_Music *wave)
     return SDL_TRUE;
 }
 
+static void WAV_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    WAV_Music *music = (WAV_Music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->freq = music->spec.freq;
+    spec->format = music->spec.format;
+    spec->channels = music->spec.channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_WAV =
 {
     "WAVE",
@@ -2106,7 +2119,8 @@ Mix_MusicInterface Mix_MusicInterface_WAV =
     WAV_Stop, /* Stop */
     WAV_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    WAV_GetAudioSpec
 };
 
 #endif /* MUSIC_WAV */

@@ -79,6 +79,9 @@ extern const char* meta_tags_get(Mix_MusicMetaTags *tags, Mix_MusicMetaTag type)
 
 /* Music API implementation */
 
+/* Actual audio format of a music file */
+typedef struct _Mix_AudioSpec Mix_AudioSpec;
+
 typedef struct
 {
     const char *tag;
@@ -207,6 +210,14 @@ typedef struct
     /* Unload the library */
     void (*Unload)(void);
 
+    /* MIXER-X: Get the actual audio format of the music file.
+     * 'context' is the codec-specific music context.
+     * Fills 'spec' with the file's native frequency, format and channels.
+     * Codecs that render at the output rate (MIDI, trackers, etc.) may
+     * leave this NULL; Mix_GetMusicAudioSpec() then falls back to
+     * the mixer output format. */
+    void (*GetAudioSpec)(void *context, Mix_AudioSpec *spec);
+
 } Mix_MusicInterface;
 
 
@@ -231,5 +242,12 @@ extern SDL_AudioSpec music_spec;
 extern int midiplayer_current;
 
 #endif /* MUSIC_H_ */
+
+/* --NEWFUNC-- */
+int Mix_GetMusicAudioSpec(
+    const Mix_Music *music,
+    const SDL_AudioSpec *spec,
+    Mix_AudioSpec *music_spec
+);
 
 /* vi: set ts=4 sw=4 expandtab: */

@@ -4401,4 +4401,36 @@ int MIXCALLCC Mix_GME_GetSpcEchoDisabled(Mix_Music *music)
 #endif
 }
 
+/* --NEWFUNC-- */
+int Mix_GetMusicAudioSpec(
+    const Mix_Music *music,
+    const SDL_AudioSpec *spec,
+    Mix_AudioSpec *music_spec
+)
+{
+    if (music_spec == NULL)
+        return 0; /* um, no. */
+    SDL_memset(music_spec, 0, sizeof(*music_spec));
+
+    if (music && music->interface) {
+        music_spec->type = music->interface->type;
+
+        if (music->interface->GetAudioSpec) {
+            /* Ask the codec for the actual audio file format. */
+            music->interface->GetAudioSpec(music->context, music_spec);
+            return 1;
+        }
+    }
+
+    /* Fall back to the mixer output format for codecs that render
+     * at the output rate (MIDI, trackers, ...) or when the codec
+     * does not provide GetAudioSpec(). */
+    if (spec) {
+        music_spec->freq = spec->freq;
+        music_spec->format = spec->format;
+        music_spec->channels = spec->channels;
+    }
+    return 1;
+}
+
 /* vi: set ts=4 sw=4 expandtab: */

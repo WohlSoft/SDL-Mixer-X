@@ -732,6 +732,28 @@ static void decimation_reset(void *context)
 }
 #endif /* MUSIC_WAVPACK_DSD */
 
+static void WAVPACK_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    WAVPACK_music *music = (WAVPACK_music *)context;
+    SDL_AudioFormat format;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    if (music->bps == 8) {
+        format = AUDIO_U8;
+    } else if (music->bps == 16) {
+        format = AUDIO_S16SYS;
+    } else {
+        format = (music->mode & MODE_FLOAT) ? AUDIO_F32SYS : AUDIO_S32SYS;
+    }
+
+    spec->freq = (int)music->samplerate;
+    spec->format = format;
+    spec->channels = music->channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_WAVPACK =
 {
     "WAVPACK",
@@ -776,7 +798,8 @@ Mix_MusicInterface Mix_MusicInterface_WAVPACK =
     WAVPACK_Stop,
     WAVPACK_Delete,
     NULL,   /* Close */
-    WAVPACK_Unload
+    WAVPACK_Unload,
+    WAVPACK_GetAudioSpec
 };
 
 #endif /* MUSIC_WAVPACK */
