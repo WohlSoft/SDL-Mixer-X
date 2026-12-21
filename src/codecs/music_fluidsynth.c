@@ -1023,11 +1023,7 @@ static void FLUIDSYNTH_GetAudioSpec(void *context, Mix_AudioSpec *spec)
      * in int16 or float32 depending on the output format. */
     spec->freq = music_spec.freq;
     spec->channels = 2;
-    if (music_spec.format & 0x0020) { /* 32 bit. */
-        spec->format = AUDIO_F32SYS;
-    } else {
-        spec->format = AUDIO_S16SYS;
-    }
+    spec->format = (music_spec.format == AUDIO_F32SYS) ? AUDIO_F32SYS : AUDIO_S16SYS;
 }
 
 Mix_MusicInterface Mix_MusicInterface_FLUIDSYNTH =
