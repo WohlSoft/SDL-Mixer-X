@@ -83,6 +83,21 @@ static void NATIVEMIDI_Delete(void *context)
     native_midi_freesong(music);
 }
 
+static void NATIVEMIDI_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* Native MIDI renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized MIDI. It outputs up to stereo. */
+    spec->freq = music_spec.freq;
+    spec->format = music_spec.format;
+    spec->channels = (music_spec.channels > 2) ? 2 : music_spec.channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_NATIVEMIDI =
 {
     "NATIVEMIDI",
@@ -127,7 +142,8 @@ Mix_MusicInterface Mix_MusicInterface_NATIVEMIDI =
     NATIVEMIDI_Stop,
     NATIVEMIDI_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    NATIVEMIDI_GetAudioSpec
 };
 
 #endif /* MUSIC_MID_NATIVE */

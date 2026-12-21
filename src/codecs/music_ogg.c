@@ -843,7 +843,11 @@ static void OGG_GetAudioSpec(void *context, Mix_AudioSpec *spec)
     }
 
     spec->freq = music->vi.rate;
-    spec->format = AUDIO_S16SYS;
+    if (music_spec.format & 0x0020) { /* 32 bit float. */
+        spec->format = AUDIO_F32SYS;
+    } else {
+        spec->format = AUDIO_S16SYS;
+    }
     spec->channels = music->vi.channels;
 }
 

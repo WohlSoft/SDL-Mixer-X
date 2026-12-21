@@ -1059,7 +1059,7 @@ static void FFMPEG_GetAudioSpec(void *context, Mix_AudioSpec *spec)
         fmt = AUDIO_F32SYS;
         break;
     default:
-        return; /* Unsupported audio format */
+        fmt = 0; /* Unsupported audio format */
     }
 
 #if defined(AVCODEC_NEW_CHANNEL_LAYOUT)
