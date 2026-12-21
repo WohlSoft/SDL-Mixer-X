@@ -406,6 +406,19 @@ static void DRFLAC_Delete(void *context)
     SDL_free(music);
 }
 
+static void DRFLAC_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    DRFLAC_Music *music = (DRFLAC_Music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->freq = music->sample_rate;
+    spec->format = AUDIO_S16SYS;
+    spec->channels = music->channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_DRFLAC =
 {
     "DRFLAC",
@@ -450,7 +463,8 @@ Mix_MusicInterface Mix_MusicInterface_DRFLAC =
     DRFLAC_Stop,
     DRFLAC_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    DRFLAC_GetAudioSpec
 };
 
 #endif /* MUSIC_FLAC_DRFLAC */

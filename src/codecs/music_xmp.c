@@ -471,6 +471,22 @@ static void XMP_Delete(void *context)
     SDL_free(music);
 }
 
+static void XMP_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* libxmp renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized tracker music. It outputs
+     * stereo int16. */
+    spec->freq = music_spec.freq;
+    spec->format = AUDIO_S16SYS;
+    spec->channels = 2;
+}
+
 Mix_MusicInterface Mix_MusicInterface_XMP =
 {
     "XMP",
@@ -515,7 +531,8 @@ Mix_MusicInterface Mix_MusicInterface_XMP =
     XMP_Stop,
     XMP_Delete,
     NULL,   /* Close */
-    XMP_Unload
+    XMP_Unload,
+    XMP_GetAudioSpec
 };
 
 #endif /* MUSIC_MOD_XMP */

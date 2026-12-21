@@ -1017,6 +1017,21 @@ static double ADLMIDI_LoopLength(void *music_p)
 }
 
 
+static void ADLMIDI_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* ADLMIDI renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized MIDI. It always outputs stereo. */
+    spec->freq = music_spec.freq;
+    spec->channels = 2;
+    spec->format = music_spec.format;
+}
+
 Mix_MusicInterface Mix_MusicInterface_ADLMIDI =
 {
     "ADLMIDI",
@@ -1061,7 +1076,8 @@ Mix_MusicInterface Mix_MusicInterface_ADLMIDI =
     NULL,   /* Stop */
     ADLMIDI_delete,
     NULL,   /* Close */
-    ADLMIDI_Unload
+    ADLMIDI_Unload,
+    ADLMIDI_GetAudioSpec
 };
 
 /* Same as Mix_MusicInterface_ADLMIDI. Created to play special music formats separately from off MIDI interfaces */
@@ -1109,7 +1125,8 @@ Mix_MusicInterface Mix_MusicInterface_ADLIMF =
     NULL,   /* Stop */
     ADLMIDI_delete,
     NULL,   /* Close */
-    ADLMIDI_Unload
+    ADLMIDI_Unload,
+    ADLMIDI_GetAudioSpec
 };
 
 #endif /* MUSIC_MID_ADLMIDI */

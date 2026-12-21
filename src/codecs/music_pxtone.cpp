@@ -497,6 +497,21 @@ static double PXTONE_LoopLength(void *music_p)
     return -1;
 }
 
+static void PXTONE_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* PXTone renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized music. It outputs up to stereo. */
+    spec->freq = music_spec.freq;
+    spec->format = AUDIO_S16SYS;
+    spec->channels = (music_spec.channels > 2) ? 2 : music_spec.channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_PXTONE =
 {
     "PXTONE",
@@ -541,7 +556,8 @@ Mix_MusicInterface Mix_MusicInterface_PXTONE =
     NULL,   /* Stop */
     PXTONE_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    PXTONE_GetAudioSpec
 };
 
 #endif // MUSIC_PXTONE

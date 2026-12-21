@@ -495,6 +495,26 @@ static void OPUS_Delete(void *context)
     SDL_free(music);
 }
 
+static void OPUS_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    OPUS_music *music = (OPUS_music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->format = AUDIO_S16SYS;
+
+    if (music->op_info) {
+        spec->freq = (int)music->op_info->input_sample_rate;
+        spec->channels = (Uint8)music->op_info->channel_count;
+    } else {
+        /* Opus audio is always 48 kHz internally. */
+        spec->freq = 48000;
+        spec->channels = 2;
+    }
+}
+
 Mix_MusicInterface Mix_MusicInterface_Opus =
 {
     "OPUS",
@@ -539,7 +559,8 @@ Mix_MusicInterface Mix_MusicInterface_Opus =
     OPUS_Stop,
     OPUS_Delete,
     NULL,   /* Close */
-    OPUS_Unload
+    OPUS_Unload,
+    OPUS_GetAudioSpec
 };
 
 #endif /* MUSIC_OPUS */

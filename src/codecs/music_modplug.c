@@ -349,6 +349,22 @@ static void MODPLUG_Delete(void *context)
     SDL_free(music);
 }
 
+static void MODPLUG_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* ModPlug renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized tracker music. It outputs
+     * mono or stereo depending on the output format. */
+    spec->freq = music_spec.freq;
+    spec->format = (SDL_AUDIO_BITSIZE(music_spec.format) == 8) ? AUDIO_U8 : AUDIO_S16SYS;
+    spec->channels = (music_spec.channels == 1) ? 1 : 2;
+}
+
 Mix_MusicInterface Mix_MusicInterface_MODPLUG =
 {
     "MODPLUG",
@@ -393,7 +409,8 @@ Mix_MusicInterface Mix_MusicInterface_MODPLUG =
     MODPLUG_Stop,
     MODPLUG_Delete,
     NULL,   /* Close */
-    MODPLUG_Unload
+    MODPLUG_Unload,
+    MODPLUG_GetAudioSpec
 };
 
 #endif /* MUSIC_MOD_MODPLUG */

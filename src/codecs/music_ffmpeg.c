@@ -1032,6 +1032,45 @@ static void FFMPEG_Delete(void *context)
 }
 
 
+static void FFMPEG_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    FFMPEG_Music *music = (FFMPEG_Music *)context;
+    SDL_AudioFormat fmt;
+
+    if (!music || !spec || !music->audio_stream || !music->audio_stream->codecpar) {
+        return;
+    }
+
+    switch (music->audio_stream->codecpar->format) {
+    case AV_SAMPLE_FMT_U8P:
+    case AV_SAMPLE_FMT_U8:
+        fmt = AUDIO_U8;
+        break;
+    case AV_SAMPLE_FMT_S16P:
+    case AV_SAMPLE_FMT_S16:
+        fmt = AUDIO_S16SYS;
+        break;
+    case AV_SAMPLE_FMT_S32P:
+    case AV_SAMPLE_FMT_S32:
+        fmt = AUDIO_S32SYS;
+        break;
+    case AV_SAMPLE_FMT_FLTP:
+    case AV_SAMPLE_FMT_FLT:
+        fmt = AUDIO_F32SYS;
+        break;
+    default:
+        fmt = 0; /* Unsupported audio format */
+    }
+
+#if defined(AVCODEC_NEW_CHANNEL_LAYOUT)
+    spec->channels = music->audio_stream->codecpar->ch_layout.nb_channels;
+#else
+    spec->channels = music->audio_stream->codecpar->channels;
+#endif
+    spec->freq = music->audio_stream->codecpar->sample_rate;
+    spec->format = fmt;
+}
+
 Mix_MusicInterface Mix_MusicInterface_FFMPEG =
 {
     "FFMPEG",
@@ -1076,7 +1115,8 @@ Mix_MusicInterface Mix_MusicInterface_FFMPEG =
     NULL,   /* Stop */
     FFMPEG_Delete,
     NULL,   /* Close */
-    FFMPEG_Unload    /* Unload */
+    FFMPEG_Unload,    /* Unload */
+    FFMPEG_GetAudioSpec
 };
 
 

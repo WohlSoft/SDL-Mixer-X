@@ -515,6 +515,30 @@ static void MPG123_Close(void)
     mpg123.mpg123_exit();
 }
 
+static void MPG123_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    MPG123_Music *music = (MPG123_Music *)context;
+    long rate;
+    int channels, encoding, format;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    if (mpg123.mpg123_getformat(music->handle, &rate, &channels, &encoding) != MPG123_OK) {
+        return;
+    }
+
+    format = mpg123_format_to_sdl(encoding);
+    if (format < 0) {
+        format = AUDIO_S16SYS;
+    }
+
+    spec->freq = (int)rate;
+    spec->format = (SDL_AudioFormat)format;
+    spec->channels = (Uint8)channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_MPG123 =
 {
     "MPG123",
@@ -559,7 +583,8 @@ Mix_MusicInterface Mix_MusicInterface_MPG123 =
     MPG123_Stop,
     MPG123_Delete,
     MPG123_Close,
-    MPG123_Unload
+    MPG123_Unload,
+    MPG123_GetAudioSpec
 };
 
 #endif /* MUSIC_MP3_MPG123 */

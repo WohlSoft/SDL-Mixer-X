@@ -661,6 +661,21 @@ static double EDMIDI_LoopLength(void *music_p)
 }
 
 
+static void EDMIDI_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* EDMIDI renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized MIDI. It always outputs stereo. */
+    spec->freq = music_spec.freq;
+    spec->channels = 2;
+    spec->format = music_spec.format;
+}
+
 Mix_MusicInterface Mix_MusicInterface_EDMIDI =
 {
     "EDMIDI",
@@ -705,7 +720,8 @@ Mix_MusicInterface Mix_MusicInterface_EDMIDI =
     NULL,   /* Stop */
     EDMIDI_delete,
     NULL,   /* Close */
-    EDMIDI_Unload
+    EDMIDI_Unload,
+    EDMIDI_GetAudioSpec
 };
 
 Mix_MusicInterface Mix_MusicInterface_EDXMI =
@@ -752,7 +768,8 @@ Mix_MusicInterface Mix_MusicInterface_EDXMI =
     NULL,   /* Stop */
     EDMIDI_delete,
     NULL,   /* Close */
-    EDMIDI_Unload
+    EDMIDI_Unload,
+    EDMIDI_GetAudioSpec
 };
 
 #endif /* MUSIC_MID_EDMIDI */

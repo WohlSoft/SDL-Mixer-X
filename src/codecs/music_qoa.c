@@ -833,6 +833,19 @@ static void QOA_Delete(void *context)
     }
 }
 
+static void QOA_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    QOA_Music *music = (QOA_Music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->freq = (int)music->info.samplerate;
+    spec->format = AUDIO_S16SYS;
+    spec->channels = music->info.channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_QOA =
 {
     "QOA",
@@ -877,7 +890,8 @@ Mix_MusicInterface Mix_MusicInterface_QOA =
     QOA_Stop,
     QOA_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    QOA_GetAudioSpec
 };
 
 #endif /* MUSIC_QOA */

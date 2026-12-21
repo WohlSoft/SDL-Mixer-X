@@ -765,7 +765,8 @@ Mix_MusicInterface Mix_MusicInterface_NATIVEMIDI =
     NATIVEMIDI_Stop,
     NATIVEMIDI_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    NULL    /* GetMusicSpec */
 };
 
 /* Special case to play XMI/MUS formats */
@@ -813,7 +814,8 @@ Mix_MusicInterface Mix_MusicInterface_NATIVEXMI =
     NATIVEMIDI_Stop,
     NATIVEMIDI_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    NULL    /* GetMusicSpec */
 };
 
 #endif /* MUSIC_MID_NATIVE */

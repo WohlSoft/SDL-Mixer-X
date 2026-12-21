@@ -894,6 +894,21 @@ static double OPNMIDI_LoopLength(void* music_p)
 }
 
 
+static void OPNMIDI_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* OPNMIDI renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized MIDI. It always outputs stereo. */
+    spec->freq = music_spec.freq;
+    spec->channels = 2;
+    spec->format = music_spec.format;
+}
+
 Mix_MusicInterface Mix_MusicInterface_OPNMIDI =
 {
     "OPNMIDI",
@@ -938,7 +953,8 @@ Mix_MusicInterface Mix_MusicInterface_OPNMIDI =
     NULL,   /* Stop */
     OPNMIDI_delete,
     NULL,   /* Close */
-    OPNMIDI_Unload
+    OPNMIDI_Unload,
+    OPNMIDI_GetAudioSpec
 };
 
 /* Special case to play XMI/MUS formats */
@@ -986,7 +1002,8 @@ Mix_MusicInterface Mix_MusicInterface_OPNXMI =
     NULL,   /* Stop */
     OPNMIDI_delete,
     NULL,   /* Close */
-    OPNMIDI_Unload
+    OPNMIDI_Unload,
+    OPNMIDI_GetAudioSpec
 };
 
 #endif /* MUSIC_MID_OPNMIDI */

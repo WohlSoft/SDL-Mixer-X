@@ -1010,6 +1010,22 @@ static void FLUIDSYNTH_Delete(void *context)
     SDL_free(music);
 }
 
+static void FLUIDSYNTH_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    (void)context;
+
+    if (!spec) {
+        return;
+    }
+
+    /* FluidSynth renders at the mixer output rate; there is no per-file
+     * native audio format for synthesized MIDI. It always outputs stereo
+     * in int16 or float32 depending on the output format. */
+    spec->freq = music_spec.freq;
+    spec->channels = 2;
+    spec->format = (music_spec.format == AUDIO_F32SYS) ? AUDIO_F32SYS : AUDIO_S16SYS;
+}
+
 Mix_MusicInterface Mix_MusicInterface_FLUIDSYNTH =
 {
     "FLUIDSYNTH",
@@ -1054,7 +1070,8 @@ Mix_MusicInterface Mix_MusicInterface_FLUIDSYNTH =
     NULL,   /* Stop */
     FLUIDSYNTH_Delete,
     NULL,   /* Close */
-    FLUIDSYNTH_Unload
+    FLUIDSYNTH_Unload,
+    FLUIDSYNTH_GetAudioSpec
 };
 
 /* Special case to play XMI/MUS formats */
@@ -1102,7 +1119,8 @@ Mix_MusicInterface Mix_MusicInterface_FLUIDXMI =
     NULL,   /* Stop */
     FLUIDSYNTH_Delete,
     NULL,   /* Close */
-    FLUIDSYNTH_Unload
+    FLUIDSYNTH_Unload,
+    FLUIDSYNTH_GetAudioSpec
 };
 
 #endif /* MUSIC_MID_FLUIDSYNTH */

@@ -834,6 +834,19 @@ static void OGG_Delete(void *context)
     SDL_free(music);
 }
 
+static void OGG_GetAudioSpec(void *context, Mix_AudioSpec *spec)
+{
+    OGG_music *music = (OGG_music *)context;
+
+    if (!music || !spec) {
+        return;
+    }
+
+    spec->freq = music->vi.rate;
+    spec->format = (music_spec.format == AUDIO_F32SYS) ? AUDIO_F32SYS : AUDIO_S16SYS;
+    spec->channels = music->vi.channels;
+}
+
 Mix_MusicInterface Mix_MusicInterface_OGG =
 {
     "OGG",
@@ -878,7 +891,8 @@ Mix_MusicInterface Mix_MusicInterface_OGG =
     OGG_Stop,
     OGG_Delete,
     NULL,   /* Close */
-    OGG_Unload
+    OGG_Unload,
+    OGG_GetAudioSpec
 };
 
 #endif /* MUSIC_OGG */
