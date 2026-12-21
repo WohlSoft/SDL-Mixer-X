@@ -311,7 +311,8 @@ Mix_MusicInterface Mix_MusicInterface_CMD =
     MusicCMD_Stop,
     MusicCMD_Delete,
     NULL,   /* Close */
-    NULL    /* Unload */
+    NULL,   /* Unload */
+    NULL    /* GetMusicSpec */
 };
 
 #endif /* MUSIC_CMD */

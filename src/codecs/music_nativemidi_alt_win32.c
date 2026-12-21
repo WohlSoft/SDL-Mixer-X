@@ -721,21 +721,6 @@ static double NATIVEMIDI_LoopLength(void *context)
     return -1;
 }
 
-static void NATIVEMIDI_GetAudioSpec(void *context, Mix_AudioSpec *spec)
-{
-    (void)context;
-
-    if (!spec) {
-        return;
-    }
-
-    /* Native MIDI renders at the mixer output rate; there is no per-file
-     * native audio format for synthesized MIDI. It outputs up to stereo. */
-    spec->freq = music_spec.freq;
-    spec->format = music_spec.format;
-    spec->channels = (music_spec.channels > 2) ? 2 : music_spec.channels;
-}
-
 Mix_MusicInterface Mix_MusicInterface_NATIVEMIDI =
 {
     "NATIVEMIDI",
@@ -781,7 +766,7 @@ Mix_MusicInterface Mix_MusicInterface_NATIVEMIDI =
     NATIVEMIDI_Delete,
     NULL,   /* Close */
     NULL,   /* Unload */
-    NATIVEMIDI_GetAudioSpec
+    NULL    /* GetMusicSpec */
 };
 
 /* Special case to play XMI/MUS formats */
@@ -830,7 +815,7 @@ Mix_MusicInterface Mix_MusicInterface_NATIVEXMI =
     NATIVEMIDI_Delete,
     NULL,   /* Close */
     NULL,   /* Unload */
-    NATIVEMIDI_GetAudioSpec
+    NULL    /* GetMusicSpec */
 };
 
 #endif /* MUSIC_MID_NATIVE */
